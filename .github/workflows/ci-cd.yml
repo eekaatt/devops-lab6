@@ -12,20 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-      uses: actions/checkout@v4
+        uses: actions/checkout@v4
 
       - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
       
       - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
       - name: Run automated tests (CI)
-      run: pytest
+        run: pytest
 
   # ЭТАП 2: Continuous Delivery (Непрерывная доставка)
   docker-build:
@@ -33,14 +33,14 @@ jobs:
     needs: build-and-test # Запустится только если тесты прошли успешно!
     steps:
       - name: Checkout code
-      uses: actions/checkout@v4
+        uses: actions/checkout@v4
 
       - name: Build Docker image (CD)
-      run: docker build -t my-devops-app:latest .
+        run: docker build -t my-devops-app:latest .
 
-    - name: Test Docker container startup
-    run: |
-      docker run -d -p 5000:5000 --name test-container my-devops-app:latest
-      sleep 5 # Ждем 5 секунд, пока контейнер запустится
-      curl --fail http://localhost:5000 || exit 1 # Проверяем, что сайт отвечает
-      docker stop test-container
+      - name: Test Docker container startup
+        run: |
+          docker run -d -p 5000:5000 --name test-container my-devops-app:latest
+          sleep 5 # Ждем 5 секунд, пока контейнер запустится
+          curl --fail http://localhost:5000 || exit 1 # Проверяем, что сайт отвечает
+          docker stop test-container
